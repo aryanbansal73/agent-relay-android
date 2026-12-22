@@ -1,0 +1,3 @@
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class dev.agentrelay.app.**$$serializer { *; }
+-keepclassmembers class dev.agentrelay.app.** { *** Companion; }

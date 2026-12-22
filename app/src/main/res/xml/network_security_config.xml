@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hubs are reached over a tailnet or a LAN. Tailscale traffic is already encrypted by WireGuard,
+     so plain http to a tailnet or LAN address is allowed; the app warns when a hub is not https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors><certificates src="system" /></trust-anchors>
+    </base-config>
+</network-security-config>
