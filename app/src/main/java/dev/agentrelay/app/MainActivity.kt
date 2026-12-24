@@ -23,6 +23,7 @@ import androidx.navigation.navArgument
 import dev.agentrelay.app.data.PairingLink
 import dev.agentrelay.app.notify.Notifier
 import dev.agentrelay.app.ui.HomeScreen
+import dev.agentrelay.app.ui.MachinesScreen
 import dev.agentrelay.app.ui.PairScreen
 import dev.agentrelay.app.ui.RelayTheme
 import dev.agentrelay.app.ui.SettingsScreen
@@ -74,7 +75,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
             composable("home") {
-                HomeScreen(onOpen = { nav.navigate("task/$it?approve=false") }, onSettings = { nav.navigate("settings") })
+                HomeScreen(onOpen = { nav.navigate("task/$it?approve=false") }, onSettings = { nav.navigate("settings") }, onMachines = { nav.navigate("machines") })
             }
             composable("task/{id}?approve={approve}", arguments = listOf(
                 navArgument("id") { type = NavType.StringType },
@@ -82,8 +83,9 @@ class MainActivity : FragmentActivity() {
             )) { entry ->
                 TaskScreen(entry.arguments?.getString("id") ?: "", entry.arguments?.getBoolean("approve") ?: false) { nav.popBackStack() }
             }
+            composable("machines") { MachinesScreen(onBack = { nav.popBackStack() }) }
             composable("settings") {
-                SettingsScreen(onBack = { nav.popBackStack() }, onSignedOut = {
+                SettingsScreen(onBack = { nav.popBackStack() }, onMachines = { nav.navigate("machines") }, onSignedOut = {
                     nav.navigate("pair") { popUpTo(0) }
                 })
             }

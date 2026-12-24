@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
 /** The inbox. What needs you comes first; everything else is a glance. Live while on screen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, live: Boolean = true) {
+fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onMachines: () -> Unit = {}, live: Boolean = true) {
     val activity = LocalContext.current as FragmentActivity
     val feed by Relay.feed.collectAsState()
     val error by Relay.error.collectAsState()
@@ -113,7 +113,10 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, live: Boolean =
                         scope.launch { runCatching { Relay.client().pause(false) }.onFailure { tell(Relay.friendly(it)) }; Relay.refresh() }
                     }
                 }
-                item { Summary(f.needsYou.size, f.active.size, f.machinesLive) }
+                if (f.signedOut.isNotEmpty()) item {
+                    Banner("Signed out: ${f.signedOut.joinToString(", ")}. It gets no work until you sign in again.", "Show", onMachines)
+                }
+                item { Summary(f.needsYou.size, f.active.size, f.machinesLive, onMachines) }
                 if (f.needsYou.isNotEmpty()) {
                     item { SectionTitle("Needs you", f.needsYou.size) }
                     items(f.needsYou, key = { "n" + it.id }) { NeedsYouCard(activity, it, onOpen, tell) }
@@ -134,7 +137,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, live: Boolean =
 }
 
 @Composable
-private fun Summary(needs: Int, active: Int, machines: Int) {
+private fun Summary(needs: Int, active: Int, machines: Int, onMachines: () -> Unit) {
     Column(Modifier.padding(top = 4.dp)) {
         Text(
             when {
@@ -143,7 +146,12 @@ private fun Summary(needs: Int, active: Int, machines: Int) {
                 else -> "All caught up"
             }, style = MaterialTheme.typography.headlineMedium,
         )
-        Muted("$active working · $machines ${if (machines == 1) "machine" else "machines"} online")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Muted("$active working ·")
+            TextButton(onClick = onMachines, contentPadding = PaddingValues(horizontal = 6.dp)) {
+                Text("$machines ${if (machines == 1) "machine" else "machines"} online")
+            }
+        }
     }
 }
 

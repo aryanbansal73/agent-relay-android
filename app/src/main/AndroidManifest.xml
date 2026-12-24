@@ -37,5 +37,11 @@
         </activity>
 
         <receiver android:name=".notify.ActionReceiver" android:exported="false" />
+        <!-- Pushes from the UnifiedPush library. Not exported: only this app can bind to it. -->
+        <service android:name=".notify.RelayPushService" android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

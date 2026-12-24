@@ -24,6 +24,15 @@ class Session(context: Context) {
     var notifications: Boolean
         get() = prefs.getBoolean("notifications", true)
         set(value) = prefs.edit().putBoolean("notifications", value).apply()
+    var push: Boolean
+        get() = prefs.getBoolean("push", false)
+        set(value) = prefs.edit().putBoolean("push", value).apply()
+    var pushEndpoint: String?
+        get() = prefs.getString("push_endpoint", null)
+        set(value) = prefs.edit().putString("push_endpoint", value).apply()
+    var pushProblem: String?
+        get() = prefs.getString("push_problem", null)
+        set(value) = prefs.edit().putString("push_problem", value).apply()
     var seen: Set<String>
         get() = prefs.getStringSet("seen", emptySet()) ?: emptySet()
         set(value) = prefs.edit().putStringSet("seen", value).apply()

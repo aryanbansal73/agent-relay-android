@@ -6,9 +6,14 @@ import androidx.fragment.app.FragmentActivity
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.agentrelay.app.data.Feed
 import dev.agentrelay.app.data.FeedItem
+import dev.agentrelay.app.data.Fleet
+import dev.agentrelay.app.data.obj
 import dev.agentrelay.app.ui.HomeScreen
+import dev.agentrelay.app.ui.MachinesScreen
+import dev.agentrelay.app.ui.SettingsScreen
 import dev.agentrelay.app.ui.PairScreen
 import dev.agentrelay.app.ui.RelayTheme
+import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,9 +45,30 @@ class ScreensTest {
             active = listOf(item("b1", "Update the README with the new setup steps", "running", "docs", "low", "claude-code", "Editing README.md")),
             recent = listOf(item("c1", "Investigate the stale cache under concurrent writes", "review", "investigate", "high", "codex"),
                 item("c2", "Add tests for the parser edge cases", "failed", "tests", "medium", "claude-code")),
-            paused = false, machinesLive = 2,
+            paused = false, machinesLive = 2, signedOut = listOf("Codex on laptop-b"),
         ))
         compose.setContent { RelayTheme { HomeScreen(onOpen = {}, onSettings = {}, live = false) } }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/home.png")
     }
+
+    @Test fun machines() {
+        compose.setContent { RelayTheme { MachinesScreen(onBack = {}, initial = sampleFleet()) } }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/machines.png")
+    }
+
+    @Test fun settings() {
+        Relay.session.push = true
+        compose.setContent { RelayTheme { SettingsScreen(onBack = {}, onMachines = {}, onSignedOut = {}) } }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/settings.png")
+    }
 }
+
+fun sampleFleet() = Fleet.from(Json.parseToJsonElement("""{"workers": [
+    {"worker_id": "local-mock", "builtin": true, "live": true, "adapters": []},
+    {"worker_id": "desktop-a", "live": true, "os": "macos", "slots": {"total": 1, "busy": 1}, "adapters": [
+        {"adapter": "claude-code", "account_alias": "claude-plan", "state": "ready", "login": "subscription"}]},
+    {"worker_id": "laptop-b", "live": true, "os": "linux", "slots": {"total": 1, "busy": 0}, "adapters": [
+        {"adapter": "codex", "account_alias": "chatgpt-plan", "state": "auth_failed", "login": "subscription"}]}]}""").obj(),
+    Json.parseToJsonElement("""[
+    {"adapter": "claude-code", "account_alias": "claude-plan", "state": "slowed", "machines": ["desktop-a"], "running": 1, "runs_5h": 4, "mine": true},
+    {"adapter": "codex", "account_alias": "chatgpt-plan", "state": "ok", "machines": ["laptop-b"], "running": 0, "runs_5h": 1, "mine": true}]"""))

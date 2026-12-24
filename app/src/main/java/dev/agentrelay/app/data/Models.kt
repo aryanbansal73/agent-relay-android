@@ -34,7 +34,7 @@ data class FeedItem(
 
 data class Feed(
     val needsYou: List<FeedItem>, val active: List<FeedItem>, val recent: List<FeedItem>,
-    val paused: Boolean, val machinesLive: Int,
+    val paused: Boolean, val machinesLive: Int, val signedOut: List<String> = emptyList(),
 ) {
     companion object {
         fun from(o: JsonObject) = Feed(
@@ -42,6 +42,7 @@ data class Feed(
             active = o["active"].arr().map { FeedItem.from(it.obj()) },
             recent = o["recent"].arr().map { FeedItem.from(it.obj()) },
             paused = o.bool("paused"), machinesLive = o.int("machines_live") ?: 0,
+            signedOut = o["signed_out"].arr().map { it.obj() }.map { "${agentLabel(it.str("adapter") ?: "")} on ${it.str("worker_id")}" },
         )
     }
 }

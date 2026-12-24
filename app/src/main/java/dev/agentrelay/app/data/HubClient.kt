@@ -45,6 +45,15 @@ class HubClient(private val base: String, private val token: String?) {
     // Typed helpers for the calls the app makes.
     suspend fun feed() = Feed.from(get("/v1/mobile/feed").obj())
     suspend fun plan(id: String) = get("/v1/tasks/$id/plan").obj()
+    suspend fun machines(): Fleet {
+        val fleet = fleet()
+        // Viewers may not see accounts, and older hubs don't have them.
+        val plans = try { get("/v1/accounts") } catch (e: HubException) { null }
+        return Fleet.from(fleet, plans)
+    }
+    suspend fun resumePlan(adapter: String) = post("/v1/accounts/$adapter/resume")
+    suspend fun pushAddress(url: String?) =
+        if (url == null) call("DELETE", "/v1/mobile/push", null) else call("PUT", "/v1/mobile/push", buildJsonObject { put("endpoint", url) })
     suspend fun fleet() = get("/v1/fleet").obj()
     suspend fun decide(id: String, digest: String, decision: String) =
         post("/v1/tasks/$id/decisions", buildJsonObject { put("digest", digest); put("decision", decision) })

@@ -6,6 +6,7 @@ import dev.agentrelay.app.data.HubClient
 import dev.agentrelay.app.data.HubException
 import dev.agentrelay.app.data.Session
 import dev.agentrelay.app.notify.Notifier
+import dev.agentrelay.app.notify.Push
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -14,7 +15,7 @@ class RelayApplication : Application() {
         super.onCreate()
         Relay.init(this)
         Notifier.createChannels(this)
-        if (Relay.session.paired) Notifier.schedule(this)
+        if (Relay.session.paired) { Notifier.schedule(this); Push.renew(this) }
     }
 }
 
